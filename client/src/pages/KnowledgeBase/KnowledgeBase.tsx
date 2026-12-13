@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import type { KnowledgeDoc } from "../../utils/api";
-import { getDocuments, uploadDocument } from "../../utils/api";
+import { getDocuments, uploadDocument, deleteDocument } from "../../utils/api";
 import "./KnowledgeBase.css";
 import UploadArea from "../../components/UploadArea/UploadArea";
 import deleteIcon from "../../assets/delete.svg";
@@ -27,8 +27,14 @@ export default function KnowledgeBase() {
     }
   };
 
-  const handleDelete = (id: string) => {
-    setDocuments((prev) => prev.filter((doc) => doc._id !== id));
+  const handleDelete = async (id: string) => {
+    try {
+      await deleteDocument(id);
+
+      setDocuments((prev) => prev.filter((doc) => doc._id !== id));
+    } catch {
+      setError("Failed to delete document");
+    }
   };
 
   useEffect(() => {

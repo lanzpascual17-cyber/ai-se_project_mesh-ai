@@ -64,6 +64,13 @@ async function request<T>(
     const body = await res.json().catch(() => null);
     throw new Error(body?.error?.message || "Request failed");
   }
+  if (res.status === 204) {
+  return {
+    success: true,
+    data: null,
+    error: null,
+  };
+}
 
   return res.json();
 }
@@ -96,7 +103,13 @@ if (!res.ok) {
 return res.json();
 };
 
-
+export const deleteDocument = (
+  id: string,
+): Promise<ApiResponse<null>> => {
+  return request<null>(`${BASE_URL}/documents/${id}`, {
+    method: "DELETE",
+  });
+};
 
 export const getChats = async (): Promise<ApiResponse<Chat[]>> => {
   return request<Chat[]>(`${BASE_URL}/chats`);

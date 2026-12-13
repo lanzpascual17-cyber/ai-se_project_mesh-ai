@@ -5,13 +5,14 @@ import express from "express";
 import mongoose from "mongoose";
 
 import { router } from "./routes/index.js";
-import { logger } from "./middleware/logger.js";
+import { logger } from "./utils/logger.js";
+import { logger as requestLogger } from "./middleware/logger.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
 
 const app = express();
 
 app.use(express.json());
-app.use(logger);
+app.use(requestLogger);
 const port = process.env.PORT || 3000;
 
 app.get("/health", (req, res) => {
@@ -20,6 +21,7 @@ app.get("/health", (req, res) => {
   });
 });
 
+
 app.use(router);
 app.use(notFoundHandler);
 app.use(errorHandler);
@@ -27,9 +29,11 @@ app.use(errorHandler);
 mongoose
   .connect(process.env.MONGO_URI!)
   .then(() => {
-    console.log("MongoDB connected");
-    app.listen(port, () => console.log(`Server running on port ${port}`));
+    logger.info("MongoDB connected");
+    app.listen(port, () => logger.info(`Server running on port ${port}`));
   })
   .catch((err) => {
-    console.error("Connection error", err);
+    logger.error("Connection error", {
+      stack: err.stack
+    });
   });
