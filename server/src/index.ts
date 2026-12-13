@@ -9,6 +9,8 @@ import { logger } from "./utils/logger.js";
 import { logger as requestLogger } from "./middleware/logger.js";
 import { errorHandler, notFoundHandler } from "./middleware/error.js";
 
+const unusedVariable = "Testing CI failure";
+
 const app = express();
 app.set('trust proxy', 1);
 
